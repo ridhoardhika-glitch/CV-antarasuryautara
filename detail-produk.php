@@ -74,7 +74,7 @@ if ($produk && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
             mysqli_commit($conn);
             $kodePenawaranBaru = $kodePenawaran;
-            $pesanSukses = 'Permintaan penawaran Anda berhasil dikirim! Tim kami akan segera menghubungi Anda.';
+            $pesanSukses = 'Permintaan penawaran Anda berhasil dikirim! Tim kami akan segera menindaklanjuti.';
             $_POST = [];
         } catch (Throwable $e) {
             mysqli_rollback($conn);
@@ -103,6 +103,10 @@ if ($produk) {
         $produkTerkait[] = $rowT;
     }
 }
+
+$hargaUnit = ($produk && $produk['harga'] !== null && (float)$produk['harga'] > 0)
+    ? (float)$produk['harga']
+    : 0;
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -110,33 +114,17 @@ if ($produk) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $produk ? htmlspecialchars($produk['nama_produk']) . ' | ' : '' ?>E-Catalog | CV Antara Surya Utara</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark">
-    <div class="container">
-        <a class="navbar-brand d-flex flex-column" href="index.php">
-            <span class="brand-logo">ASU<span>.</span></span>
-            <small class="brand-caption">CV ANTARA SURYA UTARA</small>
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarMenu">
-            <ul class="navbar-nav ms-auto align-items-lg-center">
-                <li class="nav-item"><a class="nav-link" href="index.php">Beranda</a></li>
-                <li class="nav-item"><a class="nav-link" href="tentang.php">Tentang Kami</a></li>
-                <li class="nav-item"><a class="nav-link active" href="katalog.php">E-Catalog</a></li>
-                <li class="nav-item"><a class="nav-link" href="portofolio.php">Portofolio</a></li>
-                <li class="nav-item ms-lg-3">
-                    <a class="btn btn-contact" href="kontak.php">Hubungi Kami</a>
-                </li>
-            </ul>
-        </div>
-    </div>
-</nav>
+<?php
+$currentPage = 'detail-produk.php';
+require_once 'includes/navbar.php';
+?>
 
 <section class="detail-section">
     <div class="container">
@@ -148,7 +136,7 @@ if ($produk) {
             </div>
         <?php else: ?>
             <nav aria-label="breadcrumb" class="mb-4">
-                <ol class="breadcrumb">
+                <ol class="breadcrumb small">
                     <li class="breadcrumb-item"><a href="index.php" class="text-decoration-none">Beranda</a></li>
                     <li class="breadcrumb-item"><a href="katalog.php" class="text-decoration-none">E-Catalog</a></li>
                     <li class="breadcrumb-item">
@@ -168,60 +156,80 @@ if ($produk) {
                         <div class="detail-image-box">
                             <?php if (!empty($produk['gambar'])): ?>
                                 <img src="uploads/produk/<?= htmlspecialchars($produk['gambar']) ?>"
-                                     alt="<?= htmlspecialchars($produk['nama_produk']) ?>">
+                                     alt="<?= htmlspecialchars($produk['nama_produk']) ?>"
+                                     data-bs-toggle="modal" data-bs-target="#imageZoomModal"
+                                     title="Klik untuk memperbesar gambar">
                             <?php else: ?>
-                                <div class="product-placeholder" style="min-height:360px;">
+                                <div class="product-placeholder" style="min-height:350px;">
                                     <span>ASU.</span>
                                 </div>
                             <?php endif; ?>
                         </div>
+                        <?php if (!empty($produk['gambar'])): ?>
+                            <div class="text-muted small mt-2 text-center">
+                                <i class="bi bi-zoom-in me-1"></i>Klik gambar untuk melihat ukuran penuh
+                            </div>
+                        <?php endif; ?>
                     </div>
 
                     <div class="col-lg-7">
                         <span class="product-category"><?= htmlspecialchars($produk['nama_kategori']) ?></span>
-                        <h1 class="fw-bold mt-2 mb-3" style="font-size: clamp(26px, 3vw, 34px);">
+                        <h1 class="fw-bold mt-2 mb-3" style="font-size: clamp(24px, 3vw, 32px);">
                             <?= htmlspecialchars($produk['nama_produk']) ?>
                         </h1>
 
                         <div class="detail-price mb-4">
-                            <?php if ($produk['harga'] !== null && (float)$produk['harga'] > 0): ?>
-                                Rp <?= number_format((float)$produk['harga'], 0, ',', '.') ?>
+                            <?php if ($hargaUnit > 0): ?>
+                                Rp <?= number_format($hargaUnit, 0, ',', '.') ?>
                                 <?php if (!empty($produk['satuan'])): ?>
                                     <small class="text-muted fw-normal fs-6">/ <?= htmlspecialchars($produk['satuan']) ?></small>
                                 <?php endif; ?>
                             <?php else: ?>
-                                Harga Penawaran (Hubungi Kami)
+                                Harga Penawaran <small class="text-muted fw-normal fs-6">(Hubungi Kami)</small>
                             <?php endif; ?>
                         </div>
 
-                        <div class="mb-4">
-                            <h6 class="fw-bold text-uppercase text-muted" style="font-size:12px;letter-spacing:1px;">
-                                Deskripsi
-                            </h6>
-                            <p class="text-secondary lh-lg mb-0">
-                                <?= !empty($produk['deskripsi'])
-                                    ? nl2br(htmlspecialchars($produk['deskripsi']))
-                                    : 'Belum ada deskripsi tambahan untuk layanan/produk ini.' ?>
-                            </p>
-                        </div>
+                        <!-- TABS DESKRIPSI & SPESIFIKASI -->
+                        <ul class="nav nav-tabs detail-tabs mb-3" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabDeskripsi" type="button" role="tab">
+                                    Deskripsi
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabSpesifikasi" type="button" role="tab">
+                                    Spesifikasi &amp; Cakupan
+                                </button>
+                            </li>
+                        </ul>
 
-                        <?php if (!empty($produk['spesifikasi'])): ?>
-                            <div class="detail-spec-box mb-4">
-                                <h6 class="fw-bold text-uppercase text-muted mb-2" style="font-size:12px;letter-spacing:1px;">
-                                    Spesifikasi / Cakupan Layanan
-                                </h6>
-                                <div class="text-secondary lh-lg mb-0">
-                                    <?= nl2br(htmlspecialchars($produk['spesifikasi'])) ?>
+                        <div class="tab-content mb-4">
+                            <div class="tab-pane fade show active" id="tabDeskripsi" role="tabpanel">
+                                <p class="text-secondary lh-lg mb-0">
+                                    <?= !empty($produk['deskripsi'])
+                                        ? nl2br(htmlspecialchars($produk['deskripsi']))
+                                        : 'Belum ada deskripsi tambahan untuk layanan/produk ini.' ?>
+                                </p>
+                            </div>
+                            <div class="tab-pane fade" id="tabSpesifikasi" role="tabpanel">
+                                <div class="detail-spec-box">
+                                    <?php if (!empty($produk['spesifikasi'])): ?>
+                                        <div class="text-secondary lh-lg mb-0">
+                                            <?= nl2br(htmlspecialchars($produk['spesifikasi'])) ?>
+                                        </div>
+                                    <?php else: ?>
+                                        <p class="text-muted mb-0">Spesifikasi dapat disesuaikan berdasarkan kebutuhan proyek Anda.</p>
+                                    <?php endif; ?>
                                 </div>
                             </div>
-                        <?php endif; ?>
+                        </div>
 
                         <div class="d-flex flex-wrap gap-3">
                             <a href="#form-penawaran" class="btn btn-gold">
-                                Ajukan Penawaran
+                                <i class="bi bi-file-earmark-text me-1"></i>Ajukan Penawaran
                             </a>
                             <a href="katalog.php" class="btn btn-outline-secondary px-4">
-                                ← Kembali ke Katalog
+                                <i class="bi bi-arrow-left me-1"></i>Kembali ke Katalog
                             </a>
                         </div>
                     </div>
@@ -236,22 +244,33 @@ if ($produk) {
                         <h3 class="fw-bold mt-2">Ajukan Permintaan Penawaran</h3>
                         <p class="text-muted lh-lg">
                             Tertarik dengan <strong><?= htmlspecialchars($produk['nama_produk']) ?></strong>?
-                            Isi formulir di samping untuk mendapatkan penawaran harga resmi dari tim CV Antara Surya Utara.
+                            Isi formulir ini untuk mendapatkan penawaran harga resmi dari CV Antara Surya Utara.
                         </p>
                         <div class="detail-spec-box mt-3">
                             <small class="text-muted d-block">Item Dipilih:</small>
-                            <strong><?= htmlspecialchars($produk['nama_produk']) ?></strong>
+                            <strong class="d-block mt-1"><?= htmlspecialchars($produk['nama_produk']) ?></strong>
                             <?php if (!empty($produk['satuan'])): ?>
-                                <div class="text-muted small">Satuan: <?= htmlspecialchars($produk['satuan']) ?></div>
+                                <div class="text-muted small mt-1">Satuan: <?= htmlspecialchars($produk['satuan']) ?></div>
+                            <?php endif; ?>
+                            <?php if ($hargaUnit > 0): ?>
+                                <div class="fw-bold mt-2" style="color:var(--navy-800);" id="qtyEstimate">
+                                    Estimasi: Rp <?= number_format($hargaUnit, 0, ',', '.') ?>
+                                </div>
                             <?php endif; ?>
                         </div>
                     </div>
 
                     <div class="col-lg-7">
                         <?php if ($pesanSukses !== ''): ?>
-                            <div class="alert alert-success">
-                                <strong><?= htmlspecialchars($pesanSukses) ?></strong><br>
-                                Kode Referensi Penawaran: <code><?= htmlspecialchars($kodePenawaranBaru) ?></code>
+                            <div class="alert alert-success d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <div>
+                                    <strong><?= htmlspecialchars($pesanSukses) ?></strong><br>
+                                    Kode Referensi: <code class="fs-6"><?= htmlspecialchars($kodePenawaranBaru) ?></code>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-success" id="copyQuoteCodeBtn"
+                                        data-code="<?= htmlspecialchars($kodePenawaranBaru) ?>">
+                                    <i class="bi bi-clipboard me-1"></i>Salin Kode
+                                </button>
                             </div>
                         <?php endif; ?>
                         <?php if ($pesanError !== ''): ?>
@@ -266,7 +285,7 @@ if ($produk) {
                                            value="<?= htmlspecialchars($_POST['nama_pelanggan'] ?? '') ?>" required>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Nama Perusahaan / Instansi</label>
+                                    <label class="form-label fw-semibold">Perusahaan / Instansi</label>
                                     <input type="text" name="perusahaan" class="form-control" maxlength="150"
                                            value="<?= htmlspecialchars($_POST['perusahaan'] ?? '') ?>">
                                 </div>
@@ -281,9 +300,14 @@ if ($produk) {
                                            value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label fw-semibold">Jumlah Kebutuhan *</label>
-                                    <input type="number" name="jumlah" class="form-control" min="1"
-                                           value="<?= htmlspecialchars($_POST['jumlah'] ?? '1') ?>" required>
+                                    <label class="form-label fw-semibold d-block">Jumlah *</label>
+                                    <div class="qty-stepper">
+                                        <button type="button" id="qtyMinus" aria-label="Kurangi jumlah">-</button>
+                                        <input type="number" name="jumlah" id="qtyInput" min="1"
+                                               data-unit-price="<?= $hargaUnit ?>"
+                                               value="<?= htmlspecialchars($_POST['jumlah'] ?? '1') ?>" required>
+                                        <button type="button" id="qtyPlus" aria-label="Tambah jumlah">+</button>
+                                    </div>
                                 </div>
                                 <div class="col-md-8">
                                     <label class="form-label fw-semibold">Catatan Item (Opsional)</label>
@@ -297,7 +321,9 @@ if ($produk) {
                                               placeholder="Sampaikan detail kebutuhan atau jadwal proyek Anda..."><?= htmlspecialchars($_POST['pesan'] ?? '') ?></textarea>
                                 </div>
                                 <div class="col-12 text-end">
-                                    <button type="submit" class="btn btn-gold px-4">Kirim Permintaan Penawaran</button>
+                                    <button type="submit" class="btn btn-gold px-4">
+                                        Kirim Permintaan Penawaran <i class="bi bi-send ms-1"></i>
+                                    </button>
                                 </div>
                             </div>
                         </form>
@@ -308,7 +334,7 @@ if ($produk) {
             <!-- PRODUK TERKAIT -->
             <?php if (count($produkTerkait) > 0): ?>
                 <div class="pt-2">
-                    <h4 class="fw-bold mb-4">Produk & Layanan Terkait</h4>
+                    <h4 class="fw-bold mb-4">Produk &amp; Layanan Terkait</h4>
                     <div class="row g-4">
                         <?php foreach ($produkTerkait as $item): ?>
                             <div class="col-md-6 col-lg-4">
@@ -320,9 +346,9 @@ if ($produk) {
                                         <?php else: ?>
                                             <div class="product-placeholder"><span>ASU.</span></div>
                                         <?php endif; ?>
+                                        <span class="product-badge-top"><?= htmlspecialchars($item['nama_kategori']) ?></span>
                                     </div>
                                     <div class="product-content">
-                                        <span class="product-category"><?= htmlspecialchars($item['nama_kategori']) ?></span>
                                         <h4><?= htmlspecialchars($item['nama_produk']) ?></h4>
                                         <div class="product-bottom">
                                             <div class="product-price">
@@ -333,7 +359,7 @@ if ($produk) {
                                                 <?php endif; ?>
                                             </div>
                                             <a href="detail-produk.php?slug=<?= urlencode($item['slug']) ?>" class="product-link">
-                                                Lihat Detail →
+                                                Lihat Detail <i class="bi bi-arrow-right"></i>
                                             </a>
                                         </div>
                                     </div>
@@ -347,15 +373,24 @@ if ($produk) {
     </div>
 </section>
 
-<footer class="footer">
-    <div class="container text-center">
-        <h4>CV ANTARA SURYA UTARA</h4>
-        <p>Professional Services & Procurement Solutions</p>
-        <hr>
-        <small>&copy; <?= date('Y') ?> CV Antara Surya Utara. All Rights Reserved.</small>
+<?php if ($produk && !empty($produk['gambar'])): ?>
+<div class="modal fade" id="imageZoomModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content bg-transparent border-0">
+            <div class="text-end mb-2">
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <img src="uploads/produk/<?= htmlspecialchars($produk['gambar']) ?>"
+                 alt="<?= htmlspecialchars($produk['nama_produk']) ?>"
+                 class="img-fluid rounded shadow-lg">
+        </div>
     </div>
-</footer>
+</div>
+<?php endif; ?>
+
+<?php require_once 'includes/footer.php'; ?>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/main.js"></script>
 </body>
 </html>

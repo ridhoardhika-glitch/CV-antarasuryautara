@@ -30,7 +30,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($idProdukDipilih === 0 && $pesan === '') {
         $pesanError = 'Silakan pilih produk/layanan atau tuliskan pesan kebutuhan Anda.';
     } else {
-        // Jika produk dipilih, pastikan valid dan aktif
         if ($idProdukDipilih > 0) {
             $cekP = mysqli_prepare($conn, "SELECT id_produk FROM produk WHERE id_produk = ? AND status = 'aktif'");
             mysqli_stmt_bind_param($cekP, "i", $idProdukDipilih);
@@ -97,58 +96,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hubungi Kami | CV Antara Surya Utara</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark">
-    <div class="container">
-        <a class="navbar-brand d-flex flex-column" href="index.php">
-            <span class="brand-logo">ASU<span>.</span></span>
-            <small class="brand-caption">CV ANTARA SURYA UTARA</small>
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarMenu">
-            <ul class="navbar-nav ms-auto align-items-lg-center">
-                <li class="nav-item"><a class="nav-link" href="index.php">Beranda</a></li>
-                <li class="nav-item"><a class="nav-link" href="tentang.php">Tentang Kami</a></li>
-                <li class="nav-item"><a class="nav-link" href="katalog.php">E-Catalog</a></li>
-                <li class="nav-item"><a class="nav-link" href="portofolio.php">Portofolio</a></li>
-                <li class="nav-item ms-lg-3">
-                    <a class="btn btn-contact" href="kontak.php">Hubungi Kami</a>
-                </li>
-            </ul>
-        </div>
-    </div>
-</nav>
+<?php
+$currentPage = 'kontak.php';
+require_once 'includes/navbar.php';
+?>
 
 <section class="catalog-hero">
     <div class="container">
-        <span class="hero-label">CONTACT & QUOTATION</span>
+        <span class="hero-label">CONTACT &amp; QUOTATION</span>
         <h1>Hubungi <span>CV Antara Surya Utara</span></h1>
         <p>
             Sampaikan kebutuhan pengadaan barang, event organizer, atau jasa profesional Anda.
-            Tim kami siap memberikan penawaran terbaik.
+            Tim kami siap menyusun penawaran resmi sesuai spesifikasi.
         </p>
     </div>
 </section>
 
 <section class="page-section">
     <div class="container">
-        <div class="row g-4">
-            <div class="col-lg-5">
+        <div class="row g-4 mb-5">
+            <div class="col-lg-5 reveal">
                 <div class="info-card">
                     <span class="section-label">INFORMASI KONTAK</span>
-                    <h3 class="fw-bold mt-2 mb-3">Kantor & Layanan Pelanggan</h3>
+                    <h3 class="fw-bold mt-2 mb-3">Kantor &amp; Layanan Pelanggan</h3>
                     <p class="text-muted">
-                        Silakan hubungi kami melalui formulir permintaan penawaran atau jalur komunikasi di bawah ini.
+                        Silakan kirim permintaan melalui formulir di samping atau hubungi kami pada jam operasional.
                     </p>
 
                     <div class="contact-info-item">
-                        <div class="contact-icon">01</div>
+                        <div class="contact-icon"><i class="bi bi-building"></i></div>
                         <div>
                             <strong>Perusahaan</strong>
                             <div class="text-muted small">CV Antara Surya Utara</div>
@@ -156,15 +139,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
 
                     <div class="contact-info-item">
-                        <div class="contact-icon">02</div>
+                        <div class="contact-icon"><i class="bi bi-briefcase"></i></div>
                         <div>
                             <strong>Bidang Usaha</strong>
-                            <div class="text-muted small">Event Organizer, Pengadaan Barang & Penyediaan Jasa</div>
+                            <div class="text-muted small">Event Organizer, Pengadaan Barang &amp; Penyediaan Jasa</div>
                         </div>
                     </div>
 
                     <div class="contact-info-item">
-                        <div class="contact-icon">03</div>
+                        <div class="contact-icon"><i class="bi bi-clock"></i></div>
                         <div>
                             <strong>Jam Operasional</strong>
                             <div class="text-muted small">Senin – Jumat, 08.30 – 17.00 WIB</div>
@@ -173,15 +156,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
             </div>
 
-            <div class="col-lg-7">
+            <div class="col-lg-7 reveal">
                 <div class="info-card">
                     <span class="section-label">KIRIM PERMINTAAN</span>
-                    <h3 class="fw-bold mt-2 mb-3">Formulir Penawaran & Konsultasi</h3>
+                    <h3 class="fw-bold mt-2 mb-3">Formulir Penawaran &amp; Konsultasi</h3>
 
                     <?php if ($pesanSukses !== ''): ?>
-                        <div class="alert alert-success">
-                            <strong><?= htmlspecialchars($pesanSukses) ?></strong><br>
-                            Kode Referensi: <code><?= htmlspecialchars($kodePenawaranBaru) ?></code>
+                        <div class="alert alert-success d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div>
+                                <strong><?= htmlspecialchars($pesanSukses) ?></strong><br>
+                                Kode Referensi: <code class="fs-6"><?= htmlspecialchars($kodePenawaranBaru) ?></code>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-success" id="copyQuoteCodeBtn"
+                                    data-code="<?= htmlspecialchars($kodePenawaranBaru) ?>">
+                                <i class="bi bi-clipboard me-1"></i>Salin Kode
+                            </button>
                         </div>
                     <?php endif; ?>
                     <?php if ($pesanError !== ''): ?>
@@ -233,25 +222,70 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                           placeholder="Tuliskan kebutuhan, estimasi jadwal, atau pertanyaan Anda..."><?= htmlspecialchars($_POST['pesan'] ?? '') ?></textarea>
                             </div>
                             <div class="col-12 text-end">
-                                <button type="submit" class="btn btn-gold px-4">Kirim Permintaan</button>
+                                <button type="submit" class="btn btn-gold px-4">
+                                    Kirim Permintaan <i class="bi bi-send ms-1"></i>
+                                </button>
                             </div>
                         </div>
                     </form>
                 </div>
             </div>
         </div>
+
+        <!-- FAQ INTERAKTIF -->
+        <div class="info-card reveal">
+            <span class="section-label">FAQ</span>
+            <h4 class="fw-bold mt-1 mb-3">Pertanyaan yang Sering Diajukan</h4>
+            <div class="accordion" id="faqAccordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                            Bagaimana cara mengajukan permintaan penawaran resmi?
+                        </button>
+                    </h2>
+                    <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-secondary small lh-lg">
+                            Anda dapat memilih produk atau jasa melalui halaman E-Catalog lalu mengisi formulir di halaman detail produk,
+                            atau langsung mengisi formulir pada halaman ini. Setelah terkirim, sistem memberikan kode referensi penawaran.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                            Apakah spesifikasi paket atau barang bisa disesuaikan?
+                        </button>
+                    </h2>
+                    <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-secondary small lh-lg">
+                            Ya. Spesifikasi teknis, jumlah unit, maupun konsep pelaksanaan acara dapat disesuaikan dengan kebutuhan
+                            dan pagu anggaran perusahaan atau instansi Anda.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                            Mengapa beberapa item menampilkan keterangan "Hubungi Kami" pada harga?
+                        </button>
+                    </h2>
+                    <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-secondary small lh-lg">
+                            Item layanan atau pengadaan tertentu memiliki harga yang bergantung pada volume, lokasi kegiatan, dan
+                            spesifikasi khusus, sehingga penawaran disusun secara akurat setelah konsultasi kebutuhan.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 
-<footer class="footer">
-    <div class="container text-center">
-        <h4>CV ANTARA SURYA UTARA</h4>
-        <p>Professional Services & Procurement Solutions</p>
-        <hr>
-        <small>&copy; <?= date('Y') ?> CV Antara Surya Utara. All Rights Reserved.</small>
-    </div>
-</footer>
+<?php require_once 'includes/footer.php'; ?>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/main.js"></script>
 </body>
 </html>
