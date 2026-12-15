@@ -272,9 +272,18 @@ require_once 'includes/navbar.php';
                                         Hubungi Kami
                                     <?php endif; ?>
                                 </div>
-                                <a href="detail-produk.php?slug=<?= urlencode($produk['slug']) ?>" class="product-link">
-                                    Detail <i class="bi bi-arrow-right"></i>
-                                </a>
+                                <div class="d-flex align-items-center gap-2">
+                                    <button type="button"
+                                            class="btn btn-add-order"
+                                            data-add-to-cart
+                                            data-id="<?= (int)$produk['id_produk'] ?>"
+                                            title="Tambah ke Daftar Pesanan">
+                                        <i class="bi bi-bag-plus me-1"></i>Pesan
+                                    </button>
+                                    <a href="detail-produk.php?slug=<?= urlencode($produk['slug']) ?>" class="product-link">
+                                        Detail <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>

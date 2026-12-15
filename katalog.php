@@ -199,9 +199,18 @@ require_once 'includes/navbar.php';
                                     <div class="product-price">
                                         <?= htmlspecialchars($hargaText) ?>
                                     </div>
-                                    <a href="detail-produk.php?slug=<?= urlencode($produk['slug']) ?>" class="product-link">
-                                        Lihat Detail <i class="bi bi-arrow-right"></i>
-                                    </a>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button type="button"
+                                                class="btn btn-add-order"
+                                                data-add-to-cart
+                                                data-id="<?= (int)$produk['id_produk'] ?>"
+                                                title="Tambah ke Daftar Pesanan">
+                                            <i class="bi bi-bag-plus me-1"></i>Pesan
+                                        </button>
+                                        <a href="detail-produk.php?slug=<?= urlencode($produk['slug']) ?>" class="product-link">
+                                            Detail <i class="bi bi-arrow-right"></i>
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                         </div>

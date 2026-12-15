@@ -225,11 +225,17 @@ require_once 'includes/navbar.php';
                         </div>
 
                         <div class="d-flex flex-wrap gap-3">
-                            <a href="#form-penawaran" class="btn btn-gold">
-                                <i class="bi bi-file-earmark-text me-1"></i>Ajukan Penawaran
+                            <button type="button"
+                                    class="btn btn-gold"
+                                    data-add-to-cart
+                                    data-id="<?= (int)$produk['id_produk'] ?>">
+                                <i class="bi bi-bag-plus me-1"></i>Tambah ke Daftar Pesanan
+                            </button>
+                            <a href="#form-penawaran" class="btn btn-navy">
+                                <i class="bi bi-file-earmark-text me-1"></i>Pesan Langsung di Sini
                             </a>
                             <a href="katalog.php" class="btn btn-outline-secondary px-4">
-                                <i class="bi bi-arrow-left me-1"></i>Kembali ke Katalog
+                                <i class="bi bi-arrow-left me-1"></i>Kembali
                             </a>
                         </div>
                     </div>

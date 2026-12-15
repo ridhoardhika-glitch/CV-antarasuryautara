@@ -276,29 +276,190 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 10. Real-time Live Sync (auto-refresh DOM without F5 when admin updates DB)
+    // Toast Helper
+    let toastTimer = null;
+    function showToast(message, iconClass) {
+        let toast = document.getElementById('liveSyncToast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'liveSyncToast';
+            toast.className = 'live-sync-toast';
+            toast.innerHTML = '<i class="bi bi-check2-circle"></i><span></span>';
+            document.body.appendChild(toast);
+        }
+        toast.querySelector('i').className = 'bi ' + (iconClass || 'bi-check2-circle');
+        toast.querySelector('span').textContent = message;
+        toast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+            toast.classList.remove('is-visible');
+        }, 2800);
+    }
+
+    // 10. Order Cart Drawer (api/keranjang.php)
+    const navCartBadge = document.getElementById('navCartBadge');
+    const cartDrawerEl = document.getElementById('orderCartDrawer');
+    const cartDrawerItems = document.getElementById('cartDrawerItems');
+    const cartDrawerQty = document.getElementById('cartDrawerQty');
+    const cartDrawerTotal = document.getElementById('cartDrawerTotal');
+    const cartCheckoutBtn = document.getElementById('cartCheckoutBtn');
+    const cartClearBtn = document.getElementById('cartClearBtn');
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function renderCartData(data) {
+        if (!data || !data.success) return;
+
+        if (navCartBadge) {
+            navCartBadge.textContent = data.total_qty || 0;
+            navCartBadge.classList.toggle('d-none', (data.total_qty || 0) <= 0);
+        }
+        if (cartDrawerQty) cartDrawerQty.textContent = (data.total_qty || 0) + ' item';
+        if (cartDrawerTotal) {
+            cartDrawerTotal.textContent = (data.estimasi_total > 0)
+                ? ('Rp ' + Number(data.estimasi_total).toLocaleString('id-ID'))
+                : 'Penawaran Resmi';
+        }
+        if (cartCheckoutBtn) {
+            cartCheckoutBtn.classList.toggle('disabled', !data.items || data.items.length === 0);
+        }
+        if (cartClearBtn) {
+            cartClearBtn.classList.toggle('d-none', !data.items || data.items.length === 0);
+        }
+
+        if (!cartDrawerItems) return;
+        if (!data.items || data.items.length === 0) {
+            cartDrawerItems.innerHTML =
+                '<div class="text-center text-muted py-5">' +
+                '<i class="bi bi-bag fs-1 d-block mb-2"></i>' +
+                '<div class="fw-semibold text-dark">Daftar pesanan masih kosong</div>' +
+                '<small>Klik tombol <strong>Pesan</strong> pada produk atau layanan di katalog.</small>' +
+                '</div>';
+            return;
+        }
+
+        cartDrawerItems.innerHTML = data.items.map(function (item) {
+            const imgHtml = item.gambar
+                ? '<img src="' + escapeHtml(item.gambar) + '" alt="" class="cart-drawer-thumb">'
+                : '<div class="cart-drawer-thumb product-placeholder"><span style="font-size:12px;">ASU.</span></div>';
+            const hargaTxt = item.harga > 0
+                ? 'Rp ' + Number(item.harga).toLocaleString('id-ID')
+                : 'Harga Penawaran';
+
+            return (
+                '<div class="cart-drawer-item" data-cart-id="' + item.id_produk + '">' +
+                '<div class="d-flex gap-3 align-items-start">' +
+                    imgHtml +
+                    '<div class="flex-grow-1 min-w-0">' +
+                        '<div class="d-flex justify-content-between align-items-start gap-2">' +
+                            '<a href="detail-produk.php?slug=' + encodeURIComponent(item.slug) + '" class="fw-bold text-dark text-decoration-none small text-truncate">' +
+                                escapeHtml(item.nama_produk) +
+                            '</a>' +
+                            '<button type="button" class="btn btn-sm p-0 text-danger border-0" data-cart-remove="' + item.id_produk + '" title="Hapus">' +
+                                '<i class="bi bi-trash"></i>' +
+                            '</button>' +
+                        '</div>' +
+                        '<div class="text-muted" style="font-size:12px;">' + escapeHtml(item.nama_kategori) + ' • ' + hargaTxt + '</div>' +
+                        '<div class="d-flex align-items-center justify-content-between mt-2">' +
+                            '<div class="qty-stepper" style="transform:scale(0.86);transform-origin:left;">' +
+                                '<button type="button" data-cart-dec="' + item.id_produk + '" data-qty="' + item.jumlah + '">-</button>' +
+                                '<input type="number" readonly value="' + item.jumlah + '" style="width:44px;">' +
+                                '<button type="button" data-cart-inc="' + item.id_produk + '" data-qty="' + item.jumlah + '">+</button>' +
+                            '</div>' +
+                            '<span class="small fw-bold" style="color:var(--navy-800);">' +
+                                (item.subtotal > 0 ? ('Rp ' + Number(item.subtotal).toLocaleString('id-ID')) : 'Penawaran') +
+                            '</span>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
+                '</div>'
+            );
+        }).join('');
+
+        cartDrawerItems.querySelectorAll('[data-cart-remove]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                sendCartAction({ action: 'remove', id_produk: parseInt(btn.dataset.cartRemove, 10) });
+            });
+        });
+        cartDrawerItems.querySelectorAll('[data-cart-dec]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const nextQty = Math.max(1, parseInt(btn.dataset.qty, 10) - 1);
+                sendCartAction({ action: 'update', id_produk: parseInt(btn.dataset.cartDec, 10), jumlah: nextQty });
+            });
+        });
+        cartDrawerItems.querySelectorAll('[data-cart-inc]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const nextQty = parseInt(btn.dataset.qty, 10) + 1;
+                sendCartAction({ action: 'update', id_produk: parseInt(btn.dataset.cartInc, 10), jumlah: nextQty });
+            });
+        });
+    }
+
+    function loadCart() {
+        fetch('api/keranjang.php?_t=' + Date.now(), { cache: 'no-store' })
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .then(renderCartData)
+            .catch(function () {});
+    }
+
+    function sendCartAction(payload, openDrawer) {
+        return fetch('api/keranjang.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .then(function (data) {
+                renderCartData(data);
+                if (openDrawer && cartDrawerEl && window.bootstrap) {
+                    bootstrap.Offcanvas.getOrCreateInstance(cartDrawerEl).show();
+                }
+            })
+            .catch(function () {});
+    }
+
+    function bindAddToCartButtons() {
+        document.querySelectorAll('[data-add-to-cart]').forEach(function (btn) {
+            if (btn.dataset.cartBound === '1') return;
+            btn.dataset.cartBound = '1';
+
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                const idProduk = parseInt(btn.dataset.id, 10);
+                if (!idProduk) return;
+
+                const qtyEl = document.getElementById('qtyInput');
+                const jumlah = (qtyEl && btn.classList.contains('btn-gold'))
+                    ? Math.max(1, parseInt(qtyEl.value, 10) || 1)
+                    : 1;
+
+                sendCartAction({ action: 'add', id_produk: idProduk, jumlah: jumlah }, true)
+                    .then(function () {
+                        showToast('Ditambahkan ke daftar pesanan', 'bi-bag-check');
+                    });
+            });
+        });
+    }
+
+    if (cartClearBtn) {
+        cartClearBtn.addEventListener('click', function () {
+            sendCartAction({ action: 'clear' });
+        });
+    }
+    bindAddToCartButtons();
+    loadCart();
+
+    // 11. Real-time Live Sync (auto-refresh DOM without F5 when admin updates DB)
     const liveSyncMode = document.body.getAttribute('data-live-sync');
     if (liveSyncMode) {
         let currentSignature = null;
         let syncInFlight = false;
-        let toastTimer = null;
-
-        function showSyncToast(message) {
-            let toast = document.getElementById('liveSyncToast');
-            if (!toast) {
-                toast = document.createElement('div');
-                toast.id = 'liveSyncToast';
-                toast.className = 'live-sync-toast';
-                toast.innerHTML = '<i class="bi bi-arrow-repeat"></i><span></span>';
-                document.body.appendChild(toast);
-            }
-            toast.querySelector('span').textContent = message;
-            toast.classList.add('is-visible');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(function () {
-                toast.classList.remove('is-visible');
-            }, 2800);
-        }
 
         function refreshPageRegions() {
             return fetch(window.location.href, { cache: 'no-store' })
@@ -315,8 +476,9 @@ document.addEventListener('DOMContentLoaded', function () {
                         const dCur = document.getElementById('homeDynamicSections');
                         if (dNew && dCur) dCur.innerHTML = dNew.innerHTML;
 
+                        bindAddToCartButtons();
                         initReveal(true);
-                        showSyncToast('Beranda diperbarui otomatis');
+                        showToast('Beranda diperbarui otomatis', 'bi-arrow-repeat');
                     } else if (liveSyncMode === 'catalog') {
                         const pNew = doc.getElementById('catalogFilterPills');
                         const pCur = document.getElementById('catalogFilterPills');
@@ -331,8 +493,9 @@ document.addEventListener('DOMContentLoaded', function () {
                         if (tNew && tCur) tCur.textContent = tNew.textContent;
 
                         bindQuickView();
+                        bindAddToCartButtons();
                         applyCatalogFilterSort();
-                        showSyncToast('Katalog diperbarui otomatis');
+                        showToast('Katalog diperbarui otomatis', 'bi-arrow-repeat');
                     } else if (liveSyncMode === 'portfolio') {
                         const rNew = doc.getElementById('portfolioLiveRegion');
                         const rCur = document.getElementById('portfolioLiveRegion');
@@ -340,7 +503,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                         bindPortfolioCards();
                         initReveal(true);
-                        showSyncToast('Portofolio diperbarui otomatis');
+                        showToast('Portofolio diperbarui otomatis', 'bi-arrow-repeat');
                     }
                 });
         }

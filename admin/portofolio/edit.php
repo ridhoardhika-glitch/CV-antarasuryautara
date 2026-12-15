@@ -102,23 +102,25 @@ $tanggalVal = $_POST['tanggal_kegiatan'] ?? $portofolio['tanggal_kegiatan'];
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Edit Portofolio | ASU</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body { background: #f3f6f9; font-family: 'Segoe UI', sans-serif; }
-        .form-card { background: white; padding: 30px; border-radius: 12px; border: 1px solid #e5eaf0; }
-        .form-label { font-weight: 600; }
-        .btn-save { background: #d9ae58; color: #102b46; font-weight: 700; }
-        .btn-save:hover { background: #edc878; color: #102b46; }
-    </style>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
 </head>
-<body>
-<div class="container py-5" style="max-width:820px;">
-    <div class="mb-4">
-        <a href="index.php" class="text-decoration-none">← Kembali ke Portofolio</a>
-        <h3 class="fw-bold mt-3">Edit Portofolio</h3>
-        <p class="text-muted">Perbarui informasi kegiatan atau proyek perusahaan.</p>
-    </div>
+<body class="admin-body">
+<div class="container-fluid">
+    <div class="row">
+        <?php
+        $adminDepth = 2;
+        $activeMenu = 'portofolio';
+        require_once '../includes/sidebar.php';
+        ?>
+        <main class="col-md-9 col-lg-10 admin-main">
+            <div class="mb-4">
+                <a href="index.php" class="text-decoration-none small"><i class="bi bi-arrow-left me-1"></i>Kembali ke Portofolio</a>
+                <h3 class="fw-bold mt-2 mb-1">Edit Portofolio</h3>
+                <p class="text-muted small mb-0">Perbarui informasi kegiatan atau proyek perusahaan.</p>
+            </div>
 
-    <div class="form-card">
+            <div class="form-card" style="max-width:860px;">
         <?php if ($pesan !== ''): ?>
             <div class="alert alert-danger"><?= htmlspecialchars($pesan) ?></div>
         <?php endif; ?>
@@ -166,10 +168,13 @@ $tanggalVal = $_POST['tanggal_kegiatan'] ?? $portofolio['tanggal_kegiatan'];
             <hr class="my-4">
             <div class="d-flex gap-2 justify-content-end">
                 <a href="index.php" class="btn btn-light border">Batal</a>
-                <button type="submit" class="btn btn-save px-4">Simpan Perubahan</button>
+                <button type="submit" class="btn btn-admin-gold px-4">Simpan Perubahan</button>
             </div>
         </form>
+            </div>
+        </main>
     </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

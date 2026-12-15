@@ -181,15 +181,29 @@ $status = $_POST['status'] ?? $produk['status'];
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Produk - ASU Admin</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
 </head>
-<body class="bg-light">
+<body class="admin-body">
 
-<div class="container py-5">
-    <div class="card shadow-sm border-0">
-        <div class="card-body p-4">
+<div class="container-fluid">
+    <div class="row">
+        <?php
+        $adminDepth = 2;
+        $activeMenu = 'produk';
+        require_once '../includes/sidebar.php';
+        ?>
 
-            <h3 class="mb-2">Edit Produk & Jasa</h3>
-            <p class="text-muted">Perbarui informasi produk perusahaan.</p>
+        <main class="col-md-9 col-lg-10 admin-main">
+            <div class="mb-4">
+                <a href="index.php" class="text-decoration-none small">
+                    <i class="bi bi-arrow-left me-1"></i>Kembali ke Produk &amp; Jasa
+                </a>
+                <h3 class="fw-bold mt-2 mb-1">Edit Produk &amp; Jasa</h3>
+                <p class="text-muted small mb-0">Perbarui informasi produk perusahaan.</p>
+            </div>
+
+            <div class="form-card" style="max-width:920px;">
 
             <?php if ($pesan !== ""): ?>
                 <div class="alert alert-danger">
@@ -273,18 +287,20 @@ $status = $_POST['status'] ?? $produk['status'];
                     </select>
                 </div>
 
-                <button type="submit" class="btn btn-primary">
+                <button type="submit" class="btn btn-admin-gold px-4">
                     Simpan Perubahan
                 </button>
 
-                <a href="index.php" class="btn btn-secondary">
+                <a href="index.php" class="btn btn-light border">
                     Kembali
                 </a>
 
             </form>
-        </div>
+            </div>
+        </main>
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
