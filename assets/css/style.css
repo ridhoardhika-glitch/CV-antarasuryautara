@@ -1043,6 +1043,38 @@ body.page-home {
     color: var(--navy-900);
 }
 
+/* LIVE SYNC TOAST */
+.live-sync-toast {
+    position: fixed;
+    left: 22px;
+    bottom: 22px;
+    background: var(--navy-900);
+    color: #fff;
+    border: 1px solid rgba(217, 174, 88, 0.45);
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity var(--transition-fast), transform var(--transition-fast);
+    z-index: 1040;
+}
+
+.live-sync-toast.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.live-sync-toast i {
+    color: var(--gold-500);
+}
+
 /* SCROLL REVEAL */
 .reveal {
     opacity: 0;

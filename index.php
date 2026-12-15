@@ -39,7 +39,7 @@ $portofolioTerbaru = mysqli_query(
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body class="page-home">
+<body class="page-home" data-live-sync="home">
 
 <?php
 $currentPage = 'index.php';
@@ -76,7 +76,7 @@ require_once 'includes/navbar.php';
                     </a>
                 </div>
 
-                <div class="hero-metrics">
+                <div class="hero-metrics" id="homeMetrics">
                     <div>
                         <div class="hero-metric-value"><?= $totalProdukAktif ?><span>+</span></div>
                         <div class="hero-metric-label">Produk &amp; Jasa Aktif</div>
@@ -231,6 +231,7 @@ require_once 'includes/navbar.php';
 </section>
 
 <!-- PRODUK & LAYANAN TERBARU -->
+<div id="homeDynamicSections">
 <?php if (mysqli_num_rows($produkTerbaru) > 0): ?>
 <section class="section-padding pt-0">
     <div class="container">
@@ -324,6 +325,7 @@ require_once 'includes/navbar.php';
     </div>
 </section>
 <?php endif; ?>
+</div>
 
 <!-- CTA -->
 <section class="cta-section">

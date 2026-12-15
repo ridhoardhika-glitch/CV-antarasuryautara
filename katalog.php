@@ -46,7 +46,7 @@ $totalProduk = mysqli_num_rows($hasilProduk);
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body>
+<body data-live-sync="catalog">
 
 <?php
 $currentPage = 'katalog.php';
@@ -120,7 +120,7 @@ require_once 'includes/navbar.php';
             </form>
 
             <!-- KATEGORI PILLS -->
-            <div class="filter-pills">
+            <div class="filter-pills" id="catalogFilterPills">
                 <a href="katalog.php<?= $keyword !== '' ? '?cari=' . urlencode($keyword) : '' ?>"
                    class="filter-pill <?= $kategori === '' ? 'is-active' : '' ?>">
                     <span class="pill-dot"></span>

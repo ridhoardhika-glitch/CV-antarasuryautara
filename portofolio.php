@@ -28,7 +28,7 @@ $totalPortofolio = mysqli_num_rows($hasilPortofolio);
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body>
+<body data-live-sync="portfolio">
 
 <?php
 $currentPage = 'portofolio.php';
@@ -47,7 +47,7 @@ require_once 'includes/navbar.php';
 </section>
 
 <section class="page-section">
-    <div class="container">
+    <div class="container" id="portfolioLiveRegion">
         <div class="catalog-heading mb-4">
             <div>
                 <span class="section-label">DOKUMENTASI PEKERJAAN</span>
